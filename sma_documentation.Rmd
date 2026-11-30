@@ -1,0 +1,72 @@
+> **AI Assistance Declaration:** I used Claude for suggesting the README layout, Markdown formatting and section organization, and for checking Markdown syntax. I verified outputs using GitHub preview, knitting the R Markdown file in RStudio, and comparing the structure with the dplyr README on GitHub. All final calculations are done by myself. I am responsible for the accuracy and originality of this work.
+
+# Purpose
+
+The script `sma_indicator.R` calculates a Simple Moving Average, or SMA. An SMA smooths price data by averaging a fixed number of recent values, which makes the trend easier to see. The script uses base R only and synthetic data.
+
+# Inputs
+
+| Argument | Type | Description |
+|----------|------|-------------|
+| `data` | numeric vector | Prices to smooth |
+| `period` | whole number | How many values go into each average |
+
+# Outputs
+
+* A numeric vector with `length(data) - period + 1` SMA values.
+* A base R plot of the prices and the SMA, shown when the demo runs.
+
+# How to Run
+
+1. Open `sma_documentation.Rmd` in RStudio.
+2. Click **Knit**.
+3. Keep `sma_indicator.R` in the same folder.
+
+# Code
+
+```{r load-function}
+# Load the function only, without running the demo
+RUN_DEMO <- FALSE
+source("sma_indicator.R")
+```
+
+```{r demo}
+# Synthetic prices
+set.seed(400)
+prices <- round(100 + cumsum(rnorm(30, mean = 0.3, sd = 2)), 2)
+
+# 5 day SMA
+sma5 <- sma(prices, period = 5)
+head(sma5)
+```
+
+```{r plot, fig.height=4}
+plot(prices, type = "l", lwd = 2, main = "Synthetic Prices with 5 Day SMA",
+     xlab = "Day", ylab = "Price")
+lines(c(rep(NA, 4), sma5), col = "blue", lwd = 2)
+legend("topleft", legend = c("Price", "5 day SMA"),
+       col = c("black", "blue"), lwd = 2, bty = "n")
+```
+
+# Verification
+
+Two checks confirm the function works. The first compares the first SMA value with a hand calculation. The second compares the full result with base R `stats::filter`.
+
+```{r verify}
+# Check 1: first window by hand
+manual_first <- (prices[1] + prices[2] + prices[3] + prices[4] + prices[5]) / 5
+c(function_result = sma5[1], by_hand = manual_first)
+
+# Check 2: compare with stats::filter
+reference <- as.numeric(stats::filter(prices, rep(1/5, 5), sides = 1))
+reference <- reference[!is.na(reference)]
+all.equal(sma5, reference)
+```
+
+If `all.equal` returns `TRUE`, the function matches the reference.
+
+# Error Handling
+
+```{r errors, error=TRUE}
+sma(c(1, 2), period = 5)
+```
