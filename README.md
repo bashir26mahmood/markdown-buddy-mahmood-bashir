@@ -26,8 +26,8 @@ An SMA smooths price data by averaging a fixed number of recent values. This pro
 ## Installation
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/markdown-buddy-yourname.git
-cd markdown-buddy-yourname
+git clone https://github.com/bashir26mahmood/markdown-buddy-mahmood-bashir.git
+cd markdown-buddy-mahmood-bashir
 ```
 
 ```r
